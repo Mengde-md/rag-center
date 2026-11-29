@@ -15,7 +15,7 @@ class RetrievalRequest(RequestModel):
     @field_validator("query")
     @classmethod
     def validate_query(cls, value: str) -> str:
-        if not value.strip() or "\x00" in value:
+        if not value.replace("\ufeff", "").strip() or "\x00" in value:
             raise ValueError("query must be non-blank and contain no NUL characters")
         return value
 

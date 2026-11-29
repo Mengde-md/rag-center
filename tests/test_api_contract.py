@@ -94,7 +94,7 @@ def test_document_validation_preserves_bom_and_line_endings_for_parser():
     assert request.content == content
 
 
-@pytest.mark.parametrize("query", [" \t\n", "query\x00with NUL"])
+@pytest.mark.parametrize("query", [" \t\n", "\ufeff", " \ufeff\t\ufeff\n", "query\x00with NUL"])
 def test_invalid_retrieval_queries_are_rejected_before_search(client, query):
     calls = []
 
