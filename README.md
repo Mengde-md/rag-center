@@ -167,7 +167,7 @@ Embedding Provider 分批请求，按上游 `index` 恢复顺序，校验向量�
 
 召回上限由服务端的 `TOP_K` 配置决定。在请求体中添加 `top_k` 会收到 HTTP 422（业务码 `42201`）。响应里的 `metadata.top_k` 是配置的上限，实际命中数请读取 `retrieved_chunks` 的长度。
 
-按余弦相似度 `1 - cosine_distance` 降序返回，分数范围为 [-1, 1]，不代表概率。只召回当前租户、当前知识库、已成功索引文档的 chunk。HNSW 为近似检索，启用 pgvector 0.8+ 的迭代扫描以改善过滤后的召回；在大数据量下仍需评测和调优。空知识库返回空列表。
+按余弦相似度 `1 - cosine_distance` 降序返回，分数范围为 [-1, 1]，不代表概率。只召回当前租户、当前知识库、已成功索引文档的 chunk。HNSW 为近似检索，启用 pgvector 0.8+ 的迭代扫描以改善过滤后的召回；在大数据量下仍需评测和调优。空知识库在查询向量生成成功后返回 HTTP 200 和 `retrieved_chunks: []`，并照常记录这次检索。指定租户下查不到对应知识库时会在调用向量模型前返回 HTTP 404（业务码 `40001`）。
 
 每次成功检索记录 user_id、原始 query、召回 chunk、top_k、vector_store、耗时及时间，并通过 retrieval_log_id 关联。没有 `context_text` 字段，也不调用生成模型。
 

@@ -175,12 +175,18 @@ async def test_tenant_and_knowledge_base_isolation(api):
         assert response.json()["code"] == 40001
 
 
-async def test_empty_knowledge_base_returns_empty_structured_result(api):
+async def test_empty_knowledge_base_returns_empty_structured_result(api, database):
     client, _ = api
     kb_id = await create_kb(client)
-    result = (await client.post("/api/v1/rag/retrieve", json=retrieval_body(kb_id))).json()
+    response = await client.post("/api/v1/rag/retrieve", json=retrieval_body(kb_id))
+    assert response.status_code == 200
+    result = response.json()
     assert result["code"] == 0
     assert result["data"]["retrieved_chunks"] == []
+    async with database() as session:
+        log = (await session.execute(select(RetrievalLog))).scalar_one()
+        assert str(log.id) == result["data"]["metadata"]["retrieval_log_id"]
+        assert log.retrieved_chunks == []
 
 
 async def test_embedding_failure_preserves_failed_document(api, database):
