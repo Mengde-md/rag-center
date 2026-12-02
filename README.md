@@ -43,7 +43,7 @@ docker compose up -d postgres
 
 Linux/macOS 将虚拟环境命令路径替换为 `.venv/bin/python`、`.venv/bin/alembic`、`.venv/bin/uvicorn`，并用 `cp .env.example .env`。
 
-启动入口 `python -m app` 可传 `--host` / `--port`。Windows 下显式使用 Selector 事件循环，以兼容 Psycopg 异步驱动；默认监听本机 127.0.0.1:8000，容器中监听 0.0.0.0:8000。
+启动入口 `python -m app` 默认监听 `127.0.0.1:8000`，容器中监听 `0.0.0.0:8000`。本机端口冲突时，可用 `python -m app --port 8001` 更换端口。`--port` 接受 0–65535，指定 `0` 可让系统分配可用端口。Windows 下显式使用 Selector 事件循环，以兼容 Psycopg 异步驱动。
 
 仓库包含 `uv.lock` 与导出的生产依赖 `requirements.lock`，Docker 使用后者固定运行时版本。已安装 uv 时，可执行 `uv sync --locked --extra dev --python 3.11`，同时安装锁定的运行与测试依赖。
 

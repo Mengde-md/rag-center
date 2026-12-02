@@ -9,8 +9,13 @@ import uvicorn
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run RAG Center")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--host", default="127.0.0.1", help="bind address (default: %(default)s)")
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8000,
+        help="TCP port from 0 to 65535 (default: %(default)s). Use 0 for an available port",
+    )
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535")
