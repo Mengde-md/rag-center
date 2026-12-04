@@ -80,6 +80,8 @@ MODEL_BASE_URL 在启动时校验：必须使用 HTTP/HTTPS、具有主机和有
 
 切片以规范化文本的 Unicode 字符为单位。解析时移除开头的 BOM，并把 CRLF 和 CR 转为 LF。检索结果中的 `start_char`（含）和 `end_char`（不含）可用于切出对应片段。纯空白窗口会跳过，`chunk_index` 从 0 起按保留的片段连续编号。
 
+例如上传以 BOM 开头的 `甲😀\r\n乙` 后，规范化文本是 `甲😀\n乙`。如果片段的 `start_char` 为 1、`end_char` 为 3，片段内容就是 `😀\n`。前端可直接使用返回的 `content` 展示引用。需要按偏移在 JavaScript 中高亮时，先按 Unicode 码点拆分规范化文本，再按偏移切片。
+
 Embedding Provider 分批请求，按上游 `index` 恢复顺序，校验向量数量、维度、有限值及非零向量。为兼容不同服务，默认请求仅发送 `model`、`input`、`encoding_format=float`，不发送厂商专有参数或 `dimensions`；因此 EMBEDDING_DIMENSIONS 应匹配模型实际输出维度。
 
 初始迁移根据 EMBEDDING_DIMENSIONS 建立向量列及 HNSW cosine 索引，支持 1–2000 维。**建库后更换模型或修改维度需要新增迁移并重新索引全部文档**，即使新旧模型维度相同，也不能混用语义空间。启动时检查数据库向量列维度，发现与配置不一致会直接报错。
