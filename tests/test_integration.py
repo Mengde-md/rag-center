@@ -135,15 +135,20 @@ async def test_create_upload_retrieve_and_persist_log(api, database):
     assert upload.status_code == 200, upload.text
     assert upload.json()["data"]["status"] == 1
     assert upload.json()["data"]["chunk_count"] == 1
-    # A second, less relevant document proves real vector ranking, not insertion order.
+    # Equal vectors are returned in a stable order; a less relevant document proves ranking.
+    await client.post("/api/v1/documents/upload", json=document_body(kb_id))
     await client.post("/api/v1/documents/upload", json=document_body(kb_id, "shipping policy"))
     response = await client.post("/api/v1/rag/retrieve", json=retrieval_body(kb_id))
     assert response.status_code == 200, response.text
     result = response.json()["data"]
     assert "context_text" not in result
-    assert len(result["retrieved_chunks"]) == 2
+    assert len(result["retrieved_chunks"]) == 3
     assert result["retrieved_chunks"][0]["score"] == pytest.approx(1)
-    assert result["retrieved_chunks"][1]["score"] == pytest.approx(0)
+    assert result["retrieved_chunks"][1]["score"] == pytest.approx(1)
+    assert result["retrieved_chunks"][2]["score"] == pytest.approx(0)
+    assert [chunk["chunk_id"] for chunk in result["retrieved_chunks"][:2]] == sorted(
+        chunk["chunk_id"] for chunk in result["retrieved_chunks"][:2]
+    )
     assert "refund" in result["retrieved_chunks"][0]["content"]
     assert result["retrieved_chunks"][0]["metadata"]["start_char"] == 0
     async with database() as session:

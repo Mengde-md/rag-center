@@ -44,7 +44,8 @@ class ChunkRepository:
                 Chunk.kb_id == kb_id,
                 Document.status == DocumentStatus.SUCCESS,
             )
-            .order_by(distance)
+            # Stable tie-breaking keeps equal-score results reproducible.
+            .order_by(distance, Chunk.id)
             .limit(top_k)
         )
         return [
