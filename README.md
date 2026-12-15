@@ -173,6 +173,8 @@ Embedding Provider 分批请求，按上游 `index` 恢复顺序，校验向量�
 
 每次成功检索记录 user_id、原始 query、召回 chunk、top_k、vector_store、耗时及时间，并通过 retrieval_log_id 关联。没有 `context_text` 字段，也不调用生成模型。
 
+排查慢查询时，用响应中的 `data.metadata.retrieval_log_id` 匹配 `retrieval_logs.id`。`latency_ms` 从进入检索服务开始计时，包含知识库校验、查询向量生成、向量搜索和结果组装，不包含随后写入检索日志、提交事务及向客户端传输响应的时间。
+
 ### PowerShell 最小闭环
 
 ```powershell
