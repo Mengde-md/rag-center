@@ -4,6 +4,14 @@ from pydantic import ValidationError
 from app.core.config import Settings
 
 
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_first_env_setting_with_optional_bom(tmp_path, monkeypatch, encoding):
+    monkeypatch.delenv("EMBEDDING_BATCH_SIZE", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("EMBEDDING_BATCH_SIZE=17\n", encoding=encoding)
+    assert Settings(_env_file=env_file).embedding_batch_size == 17
+
+
 @pytest.mark.parametrize(
     "values",
     [
