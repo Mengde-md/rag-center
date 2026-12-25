@@ -51,6 +51,8 @@ Linux/macOS 将虚拟环境命令路径替换为 `.venv/bin/python`、`.venv/bin
 
 所有配置由 Pydantic Settings 从环境变量 / `.env` 读取，环境变量优先。完整示例见 `.env.example`。
 
+本地修改 `.env` 后，请重启 API 进程。`get_settings()` 会缓存首次读取的配置。如果重启后仍使用旧值，可在启动服务的 PowerShell 中运行 `Test-Path Env:EMBEDDING_MODEL`，检查是否有同名环境变量覆盖文件设置。该命令只显示变量是否存在。
+
 | 配置 | 默认值 | 用途 |
 | --- | --- | --- |
 | APP_ENV | local | 环境标识 |
